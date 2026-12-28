@@ -1,0 +1,411 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Zero-Trust Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email is string &&
+        (
+          request.auth.token.email.lower() == 'mdsabuj13201@gmail.com' ||
+          (
+            exists(/databases/$(database)/documents/adminMeta/settings) &&
+            request.auth.token.email.lower() == get(/databases/$(database)/documents/adminMeta/settings).data.adminEmail.lower()
+          )
+        );
+    }
+
+    function requiresUserApproval() {
+      return exists(/databases/$(database)/documents/appConfig/siteNotice) &&
+        'requireApproval' in get(/databases/$(database)/documents/appConfig/siteNotice).data &&
+        get(/databases/$(database)/documents/appConfig/siteNotice).data.requireApproval == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasValidVaultState(data) {
+      return (
+        data.vaultConfigured is bool &&
+        data.vaultSalt is string &&
+        data.vaultSalt.size() <= 128 &&
+        data.vaultVerifier is string &&
+        data.vaultVerifier.size() <= 128 &&
+        data.vaultIterations is int &&
+        (
+          (data.vaultConfigured == false && data.vaultSalt.size() == 0 && data.vaultVerifier.size() == 0 && data.vaultIterations == 0) ||
+          (data.vaultConfigured == true && data.vaultSalt.size() >= 16 && data.vaultVerifier.size() >= 32 && data.vaultIterations >= 100000 && data.vaultIterations <= 1000000)
+        )
+      );
+    }
+
+    function isValidUserProfile(data, userId) {
+      return (
+        data.keys().hasAll([
+          'ownerId', 'profileName', 'theme', 'defaultViewMode',
+          'privateSession', 'forceHttps', 'stripTrackers', 'safeLinkGuard',
+          'vaultConfigured', 'vaultSalt', 'vaultVerifier', 'vaultIterations',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'profileName', 'photoUrl', 'theme', 'defaultViewMode',
+          'privateSession', 'forceHttps', 'stripTrackers', 'safeLinkGuard',
+          'vaultConfigured', 'vaultSalt', 'vaultVerifier', 'vaultIterations',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.profileName is string &&
+        data.profileName.size() <= 32 &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 65536)) &&
+        data.theme is string &&
+        (data.theme == 'light' || data.theme == 'dark') &&
+        data.defaultViewMode is string &&
+        (data.defaultViewMode == 'mobile' || data.defaultViewMode == 'desktop') &&
+        data.privateSession is bool &&
+        data.forceHttps is bool &&
+        data.stripTrackers is bool &&
+        data.safeLinkGuard is bool &&
+        hasValidVaultState(data) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp
+      );
+    }
+
+    function isValidUserDirectoryEntry(data, userId) {
+      return (
+        data.keys().hasAll(['uid', 'displayName', 'email', 'photoUrl', 'status', 'lastSeenAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoUrl', 'status', 'lastSeenAt']) &&
+        data.uid is string &&
+        data.uid == userId &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        data.uid.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.displayName is string &&
+        data.displayName.size() <= 32 &&
+        data.email is string &&
+        data.email.size() <= 254 &&
+        data.photoUrl is string &&
+        data.photoUrl.size() <= 65536 &&
+        data.status is string &&
+        (data.status == 'pending' || data.status == 'active' || data.status == 'restricted' || data.status == 'deleted') &&
+        data.lastSeenAt is timestamp
+      );
+    }
+
+    function isValidShortcut(data, userId) {
+      return (
+        data.keys().hasAll(['ownerId', 'label', 'url', 'glyph', 'note', 'isDefault', 'sortOrder', 'createdAt']) &&
+        data.keys().hasOnly(['ownerId', 'label', 'url', 'glyph', 'note', 'isDefault', 'sortOrder', 'createdAt']) &&
+        data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.label is string &&
+        data.label.size() >= 1 &&
+        data.label.size() <= 40 &&
+        data.url is string &&
+        data.url.size() >= 1 &&
+        data.url.size() <= 1024 &&
+        data.glyph is string &&
+        data.glyph.size() >= 1 &&
+        data.glyph.size() <= 4 &&
+        data.note is string &&
+        data.note.size() <= 60 &&
+        data.isDefault is bool &&
+        data.sortOrder is int &&
+        data.sortOrder >= 0 &&
+        data.sortOrder <= 10000 &&
+        data.createdAt is timestamp
+      );
+    }
+
+    function isValidBookmark(data, userId) {
+      return (
+        data.keys().hasAll(['ownerId', 'title', 'url', 'savedAt']) &&
+        data.keys().hasOnly(['ownerId', 'title', 'url', 'savedAt']) &&
+        data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 80 &&
+        data.url is string &&
+        data.url.size() >= 1 &&
+        data.url.size() <= 1024 &&
+        data.savedAt is timestamp
+      );
+    }
+
+    function isValidHistoryEntry(data, userId) {
+      return (
+        data.keys().hasAll(['ownerId', 'title', 'url', 'visitedAt']) &&
+        data.keys().hasOnly(['ownerId', 'title', 'url', 'visitedAt']) &&
+        data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 120 &&
+        data.url is string &&
+        data.url.size() >= 1 &&
+        data.url.size() <= 1024 &&
+        data.visitedAt is timestamp
+      );
+    }
+
+    function isValidPersonalVaultEntry(data, userId) {
+      return (
+        data.keys().hasAll(['ownerId', 'cipherText', 'iv', 'savedAt']) &&
+        data.keys().hasOnly(['ownerId', 'cipherText', 'iv', 'savedAt']) &&
+        data.ownerId is string &&
+        data.ownerId == userId &&
+        data.ownerId == request.auth.uid &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.cipherText is string &&
+        data.cipherText.size() >= 1 &&
+        data.cipherText.size() <= 4096 &&
+        data.iv is string &&
+        data.iv.size() >= 1 &&
+        data.iv.size() <= 64 &&
+        data.savedAt is timestamp
+      );
+    }
+
+    function isValidAppConfig(data) {
+      return (
+        data.keys().hasAll(['updatedBy', 'noticeText', 'noticeEnabled', 'updatedAt']) &&
+        data.keys().hasOnly(['updatedBy', 'noticeType', 'eventTitle', 'noticeText', 'noticeEnabled', 'requireApproval', 'updatedAt']) &&
+        data.updatedBy is string &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedBy.size() <= 128 &&
+        data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        (!('noticeType' in data) || (data.noticeType is string && (data.noticeType == 'normal' || data.noticeType == 'emergency' || data.noticeType == 'event'))) &&
+        (!('eventTitle' in data) || (data.eventTitle is string && data.eventTitle.size() <= 80)) &&
+        (!('requireApproval' in data) || data.requireApproval is bool) &&
+        data.noticeText is string &&
+        data.noticeText.size() <= 240 &&
+        data.noticeEnabled is bool &&
+        data.updatedAt is timestamp
+      );
+    }
+
+    function isValidAdminSettings(data) {
+      return (
+        data.keys().hasAll(['updatedBy', 'adminEmail', 'updatedAt']) &&
+        data.keys().hasOnly(['updatedBy', 'adminEmail', 'updatedAt']) &&
+        data.updatedBy is string &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedBy.size() <= 128 &&
+        data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.adminEmail is string &&
+        data.adminEmail.size() >= 5 &&
+        data.adminEmail.size() <= 254 &&
+        data.updatedAt is timestamp
+      );
+    }
+
+    // Admin-managed global notice, emergency alert, event banner, and user approval policy
+    match /appConfig/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(configId) &&
+        isValidAppConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(configId) &&
+        isValidAppConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['updatedBy', 'noticeType', 'eventTitle', 'noticeText', 'noticeEnabled', 'requireApproval', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // Admin-only metadata including designated Admin email
+    match /adminMeta/{docId} {
+      allow get: if isAdmin() && isValidId(docId);
+      allow list: if false;
+      allow create: if isAdmin() &&
+        isValidId(docId) &&
+        isValidAdminSettings(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isAdmin() &&
+        isValidId(docId) &&
+        isValidAdminSettings(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['updatedBy', 'adminEmail', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // User Directory (Admin-only list, owner+Admin get, owner updates profile fields when not deleted, Admin controls approval/restriction/deletion)
+    match /userDirectory/{userId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserDirectoryEntry(incoming(), userId) &&
+        incoming().uid == request.auth.uid &&
+        incoming().lastSeenAt == request.time &&
+        (
+          (isAdmin() && incoming().status == 'active') ||
+          (!isAdmin() && (
+            (requiresUserApproval() && incoming().status == 'pending') ||
+            (!requiresUserApproval() && incoming().status == 'active')
+          ))
+        );
+      allow update: if isValidId(userId) &&
+        isValidUserDirectoryEntry(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().lastSeenAt == request.time &&
+        (
+          (
+            isOwner(userId) &&
+            incoming().uid == request.auth.uid &&
+            existing().status != 'deleted' &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'lastSeenAt'])
+          ) ||
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'status', 'lastSeenAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // Strict owner-only user profile reads/writes; Admin can delete user profile on account deletion
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (!exists(/databases/$(database)/documents/userDirectory/$(userId)) ||
+          get(/databases/$(database)/documents/userDirectory/$(userId)).data.status != 'deleted');
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'profileName', 'photoUrl', 'theme', 'defaultViewMode',
+            'privateSession', 'forceHttps', 'stripTrackers', 'safeLinkGuard',
+            'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'vaultConfigured', 'vaultSalt', 'vaultVerifier', 'vaultIterations',
+            'updatedAt'
+          ])
+        );
+      allow delete: if (isOwner(userId) || isAdmin()) && isValidId(userId);
+
+      // Home Quick Shortcuts
+      match /shortcuts/{shortcutId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(shortcutId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(shortcutId) &&
+          isValidShortcut(incoming(), userId) &&
+          incoming().createdAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(shortcutId) &&
+          isValidShortcut(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['label', 'url', 'glyph', 'note', 'sortOrder']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(shortcutId);
+      }
+
+      // Saved Bookmarks (strictly isolated to Bookmarks tab)
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(bookmarkId) &&
+          isValidBookmark(incoming(), userId) &&
+          incoming().savedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(bookmarkId) &&
+          isValidBookmark(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().savedAt == existing().savedAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'url']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+      }
+
+      // Browsing History (never receives Personal Vault launches)
+      match /history/{historyId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(historyId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(historyId) &&
+          isValidHistoryEntry(incoming(), userId) &&
+          incoming().visitedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(historyId);
+      }
+
+      // Personal Vault (client-side AES-GCM-256 ciphertext only)
+      match /personalVault/{vaultItemId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(vaultItemId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(vaultItemId) &&
+          isValidPersonalVaultEntry(incoming(), userId) &&
+          incoming().savedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId) &&
+          isValidId(userId) &&
+          isValidId(vaultItemId) &&
+          isValidPersonalVaultEntry(incoming(), userId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().savedAt == existing().savedAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['cipherText', 'iv']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(vaultItemId);
+      }
+    }
+  }
+}

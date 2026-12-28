@@ -1,0 +1,346 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private owner-only browser preferences, optional compact avatar URL/data URI, and Personal Vault password verifier metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "profileName": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "defaultViewMode": {
+          "type": "string",
+          "enum": ["mobile", "desktop"]
+        },
+        "privateSession": {
+          "type": "boolean"
+        },
+        "forceHttps": {
+          "type": "boolean"
+        },
+        "stripTrackers": {
+          "type": "boolean"
+        },
+        "safeLinkGuard": {
+          "type": "boolean"
+        },
+        "vaultConfigured": {
+          "type": "boolean"
+        },
+        "vaultSalt": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "vaultVerifier": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "vaultIterations": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "profileName",
+        "theme",
+        "defaultViewMode",
+        "privateSession",
+        "forceHttps",
+        "stripTrackers",
+        "safeLinkGuard",
+        "vaultConfigured",
+        "vaultSalt",
+        "vaultVerifier",
+        "vaultIterations",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserDirectoryEntry": {
+      "title": "UserDirectoryEntry",
+      "description": "Compact user directory record visible strictly to the owner and Admin for user status control.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "active", "restricted", "deleted"]
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "photoUrl", "status", "lastSeenAt"]
+    },
+    "Shortcut": {
+      "title": "Shortcut",
+      "description": "User's Home quick shortcut tile.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "glyph": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "label",
+        "url",
+        "glyph",
+        "note",
+        "isDefault",
+        "sortOrder",
+        "createdAt"
+      ]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "User's saved bookmark visible strictly in the Bookmarks tab.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "url", "savedAt"]
+    },
+    "HistoryEntry": {
+      "title": "HistoryEntry",
+      "description": "User's non-private browsing history entry (Personal Vault launches are never recorded here).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "visitedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "url", "visitedAt"]
+    },
+    "PersonalVaultEntry": {
+      "title": "PersonalVaultEntry",
+      "description": "Client-side AES-GCM-256 encrypted Personal Vault item. Neither site title nor URL is stored in plaintext.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cipherText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "iv": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "savedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "cipherText", "iv", "savedAt"]
+    },
+    "SiteNoticeConfig": {
+      "title": "SiteNoticeConfig",
+      "description": "Global admin-managed normal notice, emergency alert, or live event readable by signed-in users.",
+      "type": "object",
+      "properties": {
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "noticeType": {
+          "type": "string",
+          "enum": ["normal", "emergency", "event"]
+        },
+        "eventTitle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "noticeText": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "noticeEnabled": {
+          "type": "boolean"
+        },
+        "requireApproval": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["updatedBy", "noticeType", "eventTitle", "noticeText", "noticeEnabled", "updatedAt"]
+    },
+    "AdminSettingsConfig": {
+      "title": "AdminSettingsConfig",
+      "description": "Admin-only designation record allowing the Admin to update the designated Admin email.",
+      "type": "object",
+      "properties": {
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adminEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 254
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["updatedBy", "adminEmail", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile, preferences, avatar, and Personal Vault PBKDF2 password verifier metadata."
+    },
+    "/userDirectory/{userId}": {
+      "schema": { "$ref": "#/entities/UserDirectoryEntry" },
+      "description": "Admin-controlled user directory entry (owner and Admin read/get, Admin-only list & status toggle)."
+    },
+    "/users/{userId}/shortcuts/{shortcutId}": {
+      "schema": { "$ref": "#/entities/Shortcut" },
+      "description": "Owner-only Home quick shortcuts."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Owner-only saved bookmarks (isolated from Home and Personal)."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/HistoryEntry" },
+      "description": "Owner-only browsing history (never includes Personal Vault launches)."
+    },
+    "/users/{userId}/personalVault/{vaultItemId}": {
+      "schema": { "$ref": "#/entities/PersonalVaultEntry" },
+      "description": "Owner-only AES-GCM encrypted Personal Vault entries (isolated from Home, Bookmarks, and History)."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteNoticeConfig" },
+      "description": "Global site notice, emergency alert, or event banner managed by the Admin."
+    },
+    "/adminMeta/{docId}": {
+      "schema": { "$ref": "#/entities/AdminSettingsConfig" },
+      "description": "Admin-only configuration including current Admin Gmail."
+    }
+  }
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alosh Web — Web132</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #171717;
+      --card: #f5f5f5;
+      --border: #e5e5e5;
+      --accent: #ffd400;
+      --accent-dark: #c9a200;
+      --muted: #666666;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      padding: 28px 16px 60px;
+    }
+    .hero { text-align: center; margin-bottom: 24px; }
+    .hero h1 { margin: 0 0 6px; font-size: 42px; font-weight: 900; }
+    .hero h1 span { color: var(--accent-dark); }
+    .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+    .shortcuts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 520px;
+      margin: 20px auto;
+    }
+    .shortcut {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 8px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--fg);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .shortcut b { display: block; font-size: 22px; margin-bottom: 6px; }
+    footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      text-align: center;
+      padding: 11px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>Alosh <span>Web</span></h1>
+    <p>Web132 Browser — Fast &amp; Built-in Tools</p>
+  </div>
+
+  <div class="shortcuts">
+    <a class="shortcut" href="https://www.google.com"><b>G</b>Google</a>
+    <a class="shortcut" href="https://m.youtube.com"><b>▶</b>YouTube</a>
+    <a class="shortcut" href="https://m.facebook.com"><b>f</b>Facebook</a>
+    <a class="shortcut" href="https://www.messenger.com"><b>💬</b>Messenger</a>
+    <a class="shortcut" href="https://web.whatsapp.com"><b>W</b>WhatsApp</a>
+    <a class="shortcut" href="https://www.wikipedia.org"><b>Ω</b>Wikipedia</a>
+  </div>
+
+  <footer>Powered by Alosh132.CEO</footer>
+</body>
+</html>

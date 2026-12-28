@@ -1,0 +1,553 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-neu: #55b9f3;
+  --color-neu-dark: #489dcf;
+  --color-neu-light: #62d5ff;
+  --color-neu-ink: #06223b;
+  --color-neu-muted: #0d3c61;
+  --color-neu-navy: #082947;
+  --color-neu-yellow: #ffea00;
+}
+
+:root {
+  --neu-bg: #55b9f3;
+  --neu-shadow-dark: #4599cb;
+  --neu-shadow-light: #66d8ff;
+  --neu-shadow-dark-deep: #3d8ab8;
+  --neu-shadow-light-soft: #6be0ff;
+  --neu-ink: #06223b;
+  --neu-muted: #0c3b61;
+  --neu-surface-inset: #4eb0ea;
+  --neu-divider: rgba(6, 34, 59, 0.16);
+}
+
+.dark {
+  --neu-bg: #0e2336;
+  --neu-shadow-dark: #07131e;
+  --neu-shadow-light: #163450;
+  --neu-shadow-dark-deep: #040b12;
+  --neu-shadow-light-soft: #1a3d5d;
+  --neu-ink: #eaf6ff;
+  --neu-muted: #9bc4e2;
+  --neu-surface-inset: #0b1c2c;
+  --neu-divider: rgba(234, 246, 255, 0.12);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--neu-bg);
+    color: var(--neu-ink);
+  }
+
+  body {
+    background-color: var(--neu-bg);
+    color: var(--neu-ink);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid #06223b;
+      outline-offset: 2px;
+    }
+  }
+
+  .dark button,
+  .dark a,
+  .dark input,
+  .dark select,
+  .dark textarea {
+    &:focus-visible {
+      outline: 2px solid #55b9f3;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* --- Neumorphism Soft-UI Panels --- */
+.neu-board {
+  background: var(--neu-bg);
+  box-shadow:
+    14px 14px 32px var(--neu-shadow-dark),
+    -14px -14px 32px var(--neu-shadow-light);
+}
+
+.neu-inset-panel {
+  background: var(--neu-bg);
+  box-shadow:
+    inset 6px 6px 14px var(--neu-shadow-dark),
+    inset -6px -6px 14px var(--neu-shadow-light);
+}
+
+.neu-divider {
+  border-color: var(--neu-divider);
+}
+
+/* --- Tactile 3D Neumorphic Push-In Button System --- */
+.btn-3d,
+.card-3d {
+  position: relative;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 95ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 95ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    filter 150ms ease;
+  will-change: transform, box-shadow;
+}
+
+.btn-3d:disabled {
+  cursor: not-allowed;
+  opacity: 0.44;
+  transform: none;
+  box-shadow:
+    inset 2px 2px 5px var(--neu-shadow-dark),
+    inset -2px -2px 5px var(--neu-shadow-light) !important;
+}
+
+/* Convex Soft-UI Surface Button (extruded from #55b9f3, pushes deeply INSIDE on click) */
+.btn-3d-surface {
+  background: linear-gradient(145deg, #5cc1f7, #4eaee6);
+  color: var(--neu-ink);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    6px 6px 13px var(--neu-shadow-dark),
+    -6px -6px 13px var(--neu-shadow-light);
+}
+.btn-3d-surface:hover:not(:disabled) {
+  background: linear-gradient(145deg, #62c6fb, #51b3ec);
+  transform: translateY(-1px);
+  box-shadow:
+    8px 8px 16px var(--neu-shadow-dark),
+    -8px -8px 16px var(--neu-shadow-light);
+}
+.btn-3d-surface:active:not(:disabled),
+.btn-3d-surface[data-pressed="true"]:not(:disabled) {
+  background: var(--neu-bg);
+  transform: translateY(2px) scale(0.985);
+  border-color: rgba(6, 34, 59, 0.08);
+  box-shadow:
+    inset 5px 5px 10px var(--neu-shadow-dark-deep),
+    inset -5px -5px 10px var(--neu-shadow-light-soft);
+}
+.dark .btn-3d-surface {
+  background: linear-gradient(145deg, #112940, #0c1f30);
+  color: #eaf6ff;
+  border-color: rgba(255, 255, 255, 0.05);
+  box-shadow:
+    6px 6px 14px var(--neu-shadow-dark),
+    -5px -5px 12px var(--neu-shadow-light);
+}
+.dark .btn-3d-surface:hover:not(:disabled) {
+  background: linear-gradient(145deg, #14304a, #0e2336);
+  box-shadow:
+    8px 8px 16px var(--neu-shadow-dark),
+    -6px -6px 14px var(--neu-shadow-light);
+}
+.dark .btn-3d-surface:active:not(:disabled),
+.dark .btn-3d-surface[data-pressed="true"]:not(:disabled) {
+  background: #0d2031;
+  box-shadow:
+    inset 5px 5px 11px var(--neu-shadow-dark-deep),
+    inset -4px -4px 9px var(--neu-shadow-light-soft);
+}
+
+/* Primary Deep Navy 3D Button (matches Neumorphism.io shape bar & controls) */
+.btn-3d-primary {
+  background: linear-gradient(145deg, #0d3a61, #06223b);
+  color: #f2faff;
+  border: 1px solid rgba(98, 213, 255, 0.2);
+  box-shadow:
+    5px 5px 12px var(--neu-shadow-dark-deep),
+    -4px -4px 10px var(--neu-shadow-light);
+}
+.btn-3d-primary:hover:not(:disabled) {
+  background: linear-gradient(145deg, #114573, #082947);
+  transform: translateY(-1px);
+  box-shadow:
+    7px 7px 15px var(--neu-shadow-dark-deep),
+    -5px -5px 12px var(--neu-shadow-light);
+}
+.btn-3d-primary:active:not(:disabled),
+.btn-3d-primary[data-pressed="true"]:not(:disabled) {
+  background: #051c31;
+  transform: translateY(2.5px) scale(0.985);
+  box-shadow:
+    inset 4px 4px 9px rgba(0, 0, 0, 0.65),
+    inset -3px -3px 7px rgba(85, 185, 243, 0.16);
+}
+.dark .btn-3d-primary {
+  background: linear-gradient(145deg, #62c5fb, #44a6df);
+  color: #051c31;
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    5px 5px 14px var(--neu-shadow-dark-deep),
+    -4px -4px 10px var(--neu-shadow-light);
+}
+.dark .btn-3d-primary:hover:not(:disabled) {
+  background: linear-gradient(145deg, #74ceff, #4eb0ea);
+}
+.dark .btn-3d-primary:active:not(:disabled),
+.dark .btn-3d-primary[data-pressed="true"]:not(:disabled) {
+  background: #3d98ce;
+  box-shadow:
+    inset 4px 4px 9px rgba(4, 24, 42, 0.45),
+    inset -3px -3px 7px rgba(155, 224, 255, 0.35);
+}
+
+/* Yellow Corner Accent Soft-UI Chip/Button (matches reference yellow accent) */
+.btn-3d-accent-soft {
+  background: linear-gradient(145deg, #fff04d, #e6d200);
+  color: #06223b;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    5px 5px 11px var(--neu-shadow-dark),
+    -4px -4px 10px var(--neu-shadow-light);
+}
+.btn-3d-accent-soft:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
+  box-shadow:
+    inset 4px 4px 8px rgba(110, 96, 0, 0.38),
+    inset -3px -3px 6px rgba(255, 255, 255, 0.55);
+}
+
+/* Danger Red Soft-UI Action (Clear History / Clear Data / Risk Warning) */
+.btn-3d-danger-soft {
+  background: linear-gradient(145deg, #dc2626, #b91c1c);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    5px 5px 12px var(--neu-shadow-dark-deep),
+    -4px -4px 10px var(--neu-shadow-light);
+}
+.btn-3d-danger-soft:hover:not(:disabled) {
+  background: linear-gradient(145deg, #e53535, #c61f1f);
+  transform: translateY(-1px);
+}
+.btn-3d-danger-soft:active:not(:disabled) {
+  background: #991b1b;
+  transform: translateY(2.5px) scale(0.985);
+  box-shadow:
+    inset 4px 4px 8px rgba(69, 10, 10, 0.55),
+    inset -3px -3px 6px rgba(255, 160, 160, 0.2);
+}
+
+/* Deep Recessed Segmented Tray & Popped Active Switch (like Neumorphism.io Shape selector) */
+.tray-3d {
+  background: var(--neu-surface-inset);
+  box-shadow:
+    inset 4px 4px 9px var(--neu-shadow-dark-deep),
+    inset -4px -4px 9px var(--neu-shadow-light-soft);
+}
+
+.btn-3d-segment-active {
+  background: linear-gradient(145deg, #0d3a61, #06223b);
+  color: #f2faff;
+  border: 1px solid rgba(98, 213, 255, 0.22);
+  box-shadow:
+    3px 3px 8px rgba(6, 34, 59, 0.36),
+    -2px -2px 6px rgba(102, 216, 255, 0.25);
+}
+.btn-3d-segment-active:active {
+  transform: translateY(1.5px) scale(0.975);
+  box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.55);
+}
+.dark .btn-3d-segment-active {
+  background: linear-gradient(145deg, #62c5fb, #44a6df);
+  color: #051c31;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow:
+    3px 3px 8px rgba(0, 0, 0, 0.55),
+    -2px -2px 6px rgba(98, 213, 255, 0.16);
+}
+.btn-3d-segment-idle {
+  border: 1px solid transparent;
+  color: var(--neu-muted);
+}
+.btn-3d-segment-idle:hover {
+  color: var(--neu-ink);
+}
+.btn-3d-segment-idle:active {
+  transform: translateY(1.5px);
+}
+
+/* Soft-UI Neumorphic Shortcut Card (matches big extruded square in reference!) */
+.card-3d {
+  background: linear-gradient(145deg, #5cc0f7, #4eaee6);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    9px 9px 20px var(--neu-shadow-dark),
+    -9px -9px 20px var(--neu-shadow-light);
+}
+.card-3d:hover {
+  background: linear-gradient(145deg, #62c6fb, #52b4ec);
+  transform: translateY(-2px);
+  box-shadow:
+    12px 12px 26px var(--neu-shadow-dark),
+    -12px -12px 26px var(--neu-shadow-light);
+}
+.card-3d:has(> button:first-child:active),
+.card-3d:active {
+  background: var(--neu-bg);
+  transform: translateY(2.5px) scale(0.985);
+  border-color: rgba(6, 34, 59, 0.08);
+  box-shadow:
+    inset 7px 7px 14px var(--neu-shadow-dark-deep),
+    inset -7px -7px 14px var(--neu-shadow-light-soft);
+}
+.dark .card-3d {
+  background: linear-gradient(145deg, #112a41, #0c1f30);
+  border-color: rgba(255, 255, 255, 0.05);
+  box-shadow:
+    9px 9px 22px var(--neu-shadow-dark),
+    -7px -7px 18px var(--neu-shadow-light);
+}
+.dark .card-3d:hover {
+  background: linear-gradient(145deg, #14324d, #0e2438);
+  box-shadow:
+    12px 12px 26px var(--neu-shadow-dark),
+    -9px -9px 22px var(--neu-shadow-light);
+}
+.dark .card-3d:has(> button:first-child:active),
+.dark .card-3d:active {
+  background: #0d2031;
+  box-shadow:
+    inset 7px 7px 15px var(--neu-shadow-dark-deep),
+    inset -6px -6px 13px var(--neu-shadow-light-soft);
+}
+
+/* Soft-UI Embossed Glyph Chip Inside Shortcut Cards */
+.glyph-3d {
+  background: linear-gradient(145deg, #0d3a61, #06223b);
+  color: #ffea00;
+  box-shadow:
+    4px 4px 10px rgba(6, 34, 59, 0.28),
+    -3px -3px 8px rgba(102, 216, 255, 0.45);
+}
+.dark .glyph-3d {
+  background: linear-gradient(145deg, #183d5e, #0f2940);
+  color: #ffea00;
+  box-shadow:
+    4px 4px 10px rgba(0, 0, 0, 0.55),
+    -3px -3px 8px rgba(85, 185, 243, 0.14);
+}
+
+/* Recessed Soft-UI Input Field */
+.input-recessed {
+  background: #eef8ff;
+  color: #06223b;
+  border: 2px solid #082947;
+  box-shadow:
+    inset 3px 3px 6px rgba(6, 34, 59, 0.12),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.75);
+}
+.input-recessed::placeholder {
+  color: #3d6382;
+}
+.dark .input-recessed {
+  background: #0a1b2a;
+  color: #eaf6ff;
+  border: 1.5px solid #2b5478;
+  box-shadow:
+    inset 4px 4px 8px rgba(0, 0, 0, 0.55),
+    inset -2px -2px 5px rgba(85, 185, 243, 0.08);
+}
+.dark .input-recessed::placeholder {
+  color: #7ca8c9;
+}
+
+/* Neumorphic Switch Toggle Track */
+.neu-switch-track {
+  background: var(--neu-surface-inset);
+  box-shadow:
+    inset 3px 3px 6px var(--neu-shadow-dark-deep),
+    inset -3px -3px 6px var(--neu-shadow-light-soft);
+}
+.neu-switch-track[data-checked="true"] {
+  background: #082947;
+  box-shadow:
+    inset 3px 3px 6px rgba(0, 0, 0, 0.55),
+    inset -2px -2px 5px rgba(98, 213, 255, 0.18);
+}
+.dark .neu-switch-track[data-checked="true"] {
+  background: #55b9f3;
+  box-shadow:
+    inset 2px 2px 6px rgba(6, 34, 59, 0.4),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.35);
+}
+
+/* Subtle press bounce for compact icon actions & nav items */
+.btn-press {
+  transition:
+    transform 85ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+  touch-action: manipulation;
+}
+.btn-press:active {
+  transform: translateY(1.5px) scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sos-beacon,
+  .alosh-gallery-animated {
+    animation: none !important;
+  }
+  .btn-3d,
+  .card-3d,
+  .btn-press {
+    transition-duration: 0ms !important;
+    transform: none !important;
+  }
+}
+
+@keyframes sos-beacon {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.animate-sos-beacon {
+  animation: sos-beacon 0.9s ease-in-out infinite;
+}
+
+@keyframes alosh-gallery-flow {
+  0% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 6px rgba(6, 34, 59, 0.14));
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: drop-shadow(0 0 12px rgba(255, 234, 0, 0.45));
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: drop-shadow(0 0 6px rgba(6, 34, 59, 0.14));
+  }
+}
+
+.alosh-gallery-animated {
+  display: inline-block;
+  background-image: linear-gradient(
+    110deg,
+    #06223b 0%,
+    #0d4f82 28%,
+    #fff46b 48%,
+    #06223b 68%,
+    #0c3b61 100%
+  );
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: alosh-gallery-flow 3.8s ease-in-out infinite;
+}
+
+.dark .alosh-gallery-animated {
+  background-image: linear-gradient(
+    110deg,
+    #eaf6ff 0%,
+    #55b9f3 28%,
+    #ffea00 48%,
+    #8be0ff 68%,
+    #eaf6ff 100%
+  );
+}
+
+/* Class-based theme selectors for robust application */
+html.theme-purple {
+  --neu-bg: #f4ecfc;
+  --neu-shadow-dark: #d8c2ec;
+  --neu-shadow-light: #ffffff;
+  --neu-shadow-dark-deep: #caaade;
+  --neu-shadow-light-soft: #ffffff;
+  --neu-ink: #2b0b4a;
+  --neu-muted: #6b21a8;
+  --neu-surface-inset: #ebd8f8;
+  --neu-divider: rgba(43, 11, 74, 0.14);
+}
+html.theme-purple.dark {
+  --neu-bg: #140728;
+  --neu-shadow-dark: #090314;
+  --neu-shadow-light: #240d47;
+  --neu-shadow-dark-deep: #05010b;
+  --neu-shadow-light-soft: #2a1052;
+  --neu-ink: #fdf4ff;
+  --neu-muted: #d8b4fe;
+  --neu-surface-inset: #1a0a33;
+  --neu-divider: rgba(216, 180, 254, 0.16);
+}
+
+html.theme-teal {
+  --neu-bg: #f8fafc;
+  --neu-shadow-dark: #cbd5e1;
+  --neu-shadow-light: #ffffff;
+  --neu-shadow-dark-deep: #94a3b8;
+  --neu-shadow-light-soft: #ffffff;
+  --neu-ink: #0f172a;
+  --neu-muted: #334155;
+  --neu-surface-inset: #e2e8f0;
+  --neu-divider: rgba(15, 23, 42, 0.12);
+}
+html.theme-teal.dark {
+  --neu-bg: #091926;
+  --neu-shadow-dark: #040d14;
+  --neu-shadow-light: #132b3f;
+  --neu-shadow-dark-deep: #02070c;
+  --neu-shadow-light-soft: #17344e;
+  --neu-ink: #f0fdfa;
+  --neu-muted: #5eead4;
+  --neu-surface-inset: #0c2030;
+  --neu-divider: rgba(94, 234, 212, 0.16);
+}
+
+html.theme-emerald {
+  --neu-bg: #f0fdf4;
+  --neu-shadow-dark: #bbf7d0;
+  --neu-shadow-light: #ffffff;
+  --neu-shadow-dark-deep: #86efac;
+  --neu-shadow-light-soft: #ffffff;
+  --neu-ink: #064e3b;
+  --neu-muted: #047857;
+  --neu-surface-inset: #dcfce7;
+  --neu-divider: rgba(6, 78, 59, 0.14);
+}
+html.theme-emerald.dark {
+  --neu-bg: #061e16;
+  --neu-shadow-dark: #020f0b;
+  --neu-shadow-light: #0d3829;
+  --neu-shadow-dark-deep: #010806;
+  --neu-shadow-light-soft: #134533;
+  --neu-ink: #ecfdf5;
+  --neu-muted: #6ee7b7;
+  --neu-surface-inset: #09261c;
+  --neu-divider: rgba(110, 231, 183, 0.18);
+}
+
+

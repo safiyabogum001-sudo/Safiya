@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix Alosh Web",
+  "description": "Web132 mobile and desktop browser with quick shortcuts, built-in Torch, SOS emergency tools, Quick Dial, and Android Studio build kit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
