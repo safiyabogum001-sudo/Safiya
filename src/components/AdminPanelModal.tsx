@@ -482,7 +482,11 @@ export function AdminPanelModal({
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#082947] text-sm font-bold text-[#f2faff]">
                           {hasAvatar ? (
                             <img
-                              src={u.photoUrl}
+                              src={
+                                u.photoUrl.startsWith('/avatars/')
+                                  ? `${import.meta.env.BASE_URL}${u.photoUrl.slice(1)}`
+                                  : u.photoUrl
+                              }
                               alt={u.displayName || u.email}
                               className="h-full w-full object-cover"
                             />

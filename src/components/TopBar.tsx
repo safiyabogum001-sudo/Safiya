@@ -29,7 +29,7 @@ export function TopBar({
         className="btn-press group relative flex shrink-0 cursor-pointer items-center overflow-hidden rounded-2xl border border-[#55b9f3]/35 bg-[#081827] px-2.5 py-1.5 shadow-[inset_0_2px_4px_rgba(0,0,0,0.45),0_3px_10px_rgba(6,34,59,0.22)] transition-all hover:scale-[1.02] sm:px-3.5 sm:py-2"
       >
         <img
-          src="/branding/alosh132-header-logo.png"
+          src={`${import.meta.env.BASE_URL}branding/alosh132-header-logo.png`}
           alt="Browser Alosh132 Web"
           className="h-9 w-auto max-w-[190px] object-contain sm:h-12 sm:max-w-[240px] md:h-14 md:max-w-none"
         />
@@ -45,7 +45,11 @@ export function TopBar({
         >
           {hasPhoto ? (
             <img
-              src={photoUrl}
+              src={
+                photoUrl.startsWith('/avatars/')
+                  ? `${import.meta.env.BASE_URL}${photoUrl.slice(1)}`
+                  : photoUrl
+              }
               alt={profileName || 'User profile'}
               className="h-full w-full object-cover"
             />

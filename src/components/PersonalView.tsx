@@ -590,7 +590,11 @@ export function PersonalView({
           >
             {isSafeAvatarUrl(photoUrl) ? (
               <img
-                src={photoUrl}
+                src={
+                  photoUrl.startsWith('/avatars/')
+                    ? `${import.meta.env.BASE_URL}${photoUrl.slice(1)}`
+                    : photoUrl
+                }
                 alt={displayLabel}
                 className="h-full w-full object-cover"
               />

@@ -141,7 +141,7 @@ export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
       <header className="flex h-16 items-center justify-between px-4 sm:px-8">
         <div className="flex items-center overflow-hidden rounded-xl border border-[#55b9f3]/35 bg-[#081827] px-2.5 py-1 shadow-sm">
           <img
-            src="/branding/alosh132-header-logo.png"
+            src={`${import.meta.env.BASE_URL}branding/alosh132-header-logo.png`}
             alt="Browser Alosh132 Web"
             className="h-8 w-auto object-contain sm:h-9"
           />
@@ -174,7 +174,7 @@ export function AuthScreen({ theme, onToggleTheme }: AuthScreenProps) {
           <div className="flex items-center gap-3.5">
             <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#082947]/20 bg-[#081827] p-1.5 shadow-md dark:border-[#55b9f3]/30">
               <img
-                src="/apple-touch-icon.png"
+                src={`${import.meta.env.BASE_URL}apple-touch-icon.png`}
                 alt="ALS Browser Logo"
                 className="h-full w-full object-contain"
               />

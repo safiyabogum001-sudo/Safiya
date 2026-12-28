@@ -340,7 +340,11 @@ export function ProfileSettingsModal({
               <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-[#082947]/20 bg-[#082947] text-[#f2faff] dark:border-[#55b9f3]/30">
                 {validPreview ? (
                   <img
-                    src={photoDraft}
+                    src={
+                      photoDraft.startsWith('/avatars/')
+                        ? `${import.meta.env.BASE_URL}${photoDraft.slice(1)}`
+                        : photoDraft
+                    }
                     alt="Profile avatar preview"
                     onError={() => setImgBroken(true)}
                     className="h-full w-full object-cover"
@@ -445,7 +449,7 @@ export function ProfileSettingsModal({
                   className="btn-3d btn-3d-surface inline-flex min-h-[34px] cursor-pointer items-center gap-2 rounded-xl px-2.5 text-[11px] font-bold"
                 >
                   <img
-                    src="/avatars/sabuj-tree-avatar.jpg"
+                    src={`${import.meta.env.BASE_URL}avatars/sabuj-tree-avatar.jpg`}
                     alt="Glowing Tree preset"
                     className="h-5 w-5 rounded-md object-cover"
                   />
