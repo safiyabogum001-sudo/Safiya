@@ -67,7 +67,7 @@ export function BrowserViewport({
   return (
     <section
       aria-label="Active webpage viewer"
-      className="flex min-h-[calc(100dvh-27px)] w-full flex-col bg-white dark:bg-[#081521]"
+      className="flex min-h-[calc(100dvh-56px)] w-full flex-col bg-white dark:bg-[#081521]"
     >
       {showWarningInterstitial ? (
         <div className="flex flex-1 flex-col items-center justify-center bg-[#55b9f3] px-5 py-8 text-center dark:bg-[#0e2336]">
@@ -193,7 +193,7 @@ export function BrowserViewport({
             className={
               ytEmbed
                 ? 'aspect-video w-full max-w-5xl border-0 bg-black'
-                : 'block h-[calc(100dvh-27px)] w-full flex-1 border-0 bg-white'
+                : 'block h-[calc(100dvh-56px)] w-full flex-1 border-0 bg-white'
             }
           />
         </div>

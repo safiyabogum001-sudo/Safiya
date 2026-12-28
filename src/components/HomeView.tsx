@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   Calendar,
+  EyeOff,
   KeyRound,
   Lock,
   Megaphone,
@@ -10,6 +11,7 @@ import {
   ShieldCheck,
   Trash2,
   Users,
+  Zap,
 } from 'lucide-react';
 import type { ShortcutItem } from '../utils/storage';
 import type { SiteNoticeRecord } from '../services/userData';
@@ -60,6 +62,37 @@ export function HomeView({
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-8">
+        <section
+          aria-label="Private browser status"
+          className="mb-6 grid gap-2.5 rounded-[22px] border border-[#06223b]/10 bg-white/20 p-3 sm:grid-cols-2 sm:rounded-[24px] dark:border-[#eaf6ff]/10 dark:bg-[#081827]/25"
+        >
+          <div className="flex items-center gap-3 rounded-2xl px-2 py-1.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#082947] text-[#55b9f3] shadow-md dark:bg-[#55b9f3] dark:text-[#051c31]">
+              <EyeOff className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold text-[#06223b] dark:text-[#eaf6ff]">
+                Private browsing
+              </p>
+              <p className="mt-0.5 text-[11px] font-medium text-[#0c3b61] dark:text-[#9bc4e2]">
+                {privateSession ? 'Session history is off' : 'History stays in Personal'}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 rounded-2xl px-2 py-1.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#082947] text-[#ffea00] shadow-md dark:bg-[#55b9f3] dark:text-[#051c31]">
+              <Zap className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold text-[#06223b] dark:text-[#eaf6ff]">
+                Fast start
+              </p>
+              <p className="mt-0.5 text-[11px] font-medium text-[#0c3b61] dark:text-[#9bc4e2]">
+                Cached app shell loads faster
+              </p>
+            </div>
+          </div>
+        </section>
         <div className="mb-6 sm:mb-8">
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-display text-balance text-2xl font-bold tracking-tight text-[#06223b] sm:text-4xl dark:text-[#eaf6ff]">

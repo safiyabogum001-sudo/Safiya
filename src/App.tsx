@@ -1363,8 +1363,8 @@ export default function App() {
       <main
         className={
           isBrowsing
-            ? 'm-0 w-full flex-1 p-0 pb-[27px]'
-            : 'mx-auto w-full max-w-6xl flex-1 px-2.5 pt-2 pb-9 sm:px-6 sm:pt-4 md:pb-12'
+            ? 'm-0 w-full flex-1 p-0 pb-[56px]'
+            : 'mx-auto w-full max-w-6xl flex-1 px-2.5 pt-2 pb-[56px] sm:px-6 sm:pt-4 md:pb-12'
         }
       >
         <div
@@ -1663,7 +1663,7 @@ export default function App() {
         aria-label="Bottom navigation"
         className="fixed right-0 bottom-0 left-0 z-30 block border-t border-[#06223b]/15 bg-[#55b9f3]/95 backdrop-blur-md dark:border-[#eaf6ff]/12 dark:bg-[#0e2336]/95"
       >
-        <div className="grid h-[26px] grid-cols-3 items-center justify-items-center px-1">
+        <div className="grid h-14 grid-cols-3 items-center justify-items-center px-1 pb-safe">
           {MOBILE_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
@@ -1692,7 +1692,7 @@ export default function App() {
                 aria-label={
                   homeShowsTabs ? `Open tabs (${browserTabs.length} open)` : undefined
                 }
-                className={`btn-press flex h-[26px] cursor-pointer flex-row items-center justify-center gap-1 rounded-lg px-3 text-[10px] font-bold ${
+                className={`btn-press flex h-12 cursor-pointer flex-row items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-bold ${
                   isActive
                     ? 'bg-[#082947] text-[#f2faff] dark:bg-[#55b9f3] dark:text-[#051c31]'
                     : 'text-[#0c3b61] dark:text-[#9bc4e2]'
