@@ -14,14 +14,11 @@ import {
 } from 'firebase/auth';
 import {
   ArrowLeft,
-  ArrowRight,
   Bookmark,
   Clock,
   Home,
   LogOut,
   RefreshCw,
-  RotateCw,
-  Search,
   ShieldAlert,
   Trash2,
   User as UserIcon,
@@ -1350,15 +1347,23 @@ export default function App() {
             />
           </div>
         )
-      ) : (
-        <TopBar
-          onGoHome={handleGoHome}
-          profileName={profileName}
-          photoUrl={photoUrl}
-          accountEmail={user.email || user.uid}
-          onOpenProfile={() => setProfileModalOpen(true)}
-        />
-      )}
+      ) : null}
+      <TopBar
+        onGoHome={handleGoHome}
+        urlInput={urlInput}
+        onUrlInputChange={(value) =>
+          updateActiveBrowserTab((bTab) => ({ ...bTab, urlInput: value }))
+        }
+        onSubmit={handleFormSubmit}
+        onNewTab={handleCreateNewTab}
+        tabCount={browserTabs.length}
+        onOpenTabs={() => setTabsModalOpen(true)}
+        onReload={handleReload}
+        profileName={profileName}
+        photoUrl={photoUrl}
+        accountEmail={user.email || user.uid}
+        onOpenProfile={() => setProfileModalOpen(true)}
+      />
 
       <main
         className={
@@ -1387,108 +1392,6 @@ export default function App() {
               >
                 Retry Sync
               </button>
-            </div>
-          )}
-
-          {activeTab === 'home' && !showAndroidKit && !isBrowsing && (
-            <div className="mb-4 space-y-2 sm:mb-7 sm:space-y-2.5">
-              <div className="flex flex-col gap-2.5 border-b border-[#06223b]/15 pb-3.5 sm:gap-3 sm:pb-5 md:flex-row md:items-center md:gap-3.5 dark:border-[#eaf6ff]/12">
-                <form
-                  onSubmit={handleFormSubmit}
-                  aria-label="Browser navigation bar"
-                  className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5"
-                >
-                  <button
-                    type="button"
-                    onClick={handleBack}
-                    disabled={!canGoBack}
-                    aria-label="Go back"
-                    className="btn-3d btn-3d-surface flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl sm:w-11"
-                  >
-                    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleForward}
-                    disabled={!canGoForward}
-                    aria-label="Go forward"
-                    className="btn-3d btn-3d-surface hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl sm:flex"
-                  >
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={isDashboard ? () => setTabsModalOpen(true) : handleGoHome}
-                    aria-label={
-                      isDashboard ? `Open tabs (${browserTabs.length} open)` : 'Home'
-                    }
-                    className="btn-3d btn-3d-surface flex h-11 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl sm:w-11"
-                  >
-                    {isDashboard ? (
-                      <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-md border-[1.75px] border-current px-1 text-[11px] font-extrabold leading-none">
-                        {browserTabs.length}
-                      </span>
-                    ) : (
-                      <Home className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-
-                  <div className="relative min-w-0 flex-1">
-                    <Search
-                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#0c3b61] dark:text-[#9bc4e2]"
-                      aria-hidden="true"
-                    />
-                    <input
-                      type="text"
-                      value={urlInput}
-                      onChange={(e) => {
-                        const nextValue = e.target.value;
-                        updateActiveBrowserTab((bTab) => ({
-                          ...bTab,
-                          urlInput: nextValue,
-                        }));
-                      }}
-                      placeholder="Search or enter safe URL..."
-                      aria-label="Search or enter URL"
-                      enterKeyHint="go"
-                      className="input-recessed h-11 w-full rounded-xl pr-3 pl-10 text-sm font-semibold focus:outline-none"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="btn-3d btn-3d-primary h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-xl px-5 text-sm font-bold"
-                  >
-                    Go
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleReload}
-                    aria-label="Reload page"
-                    className="btn-3d btn-3d-surface hidden h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl sm:flex"
-                  >
-                    <RotateCw className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </form>
-              </div>
-
-              <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-transparent">
-                {loadProgress > 0 && (
-                  <div
-                    aria-label="Page loading progress"
-                    role="progressbar"
-                    aria-valuenow={loadProgress}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    className="h-full w-full bg-[#06223b]/15 dark:bg-[#eaf6ff]/15"
-                  >
-                    <div
-                      className="h-full bg-[#22c55e] transition-all duration-200"
-                      style={{ width: `${loadProgress}%` }}
-                    />
-                  </div>
-                )}
-              </div>
             </div>
           )}
 

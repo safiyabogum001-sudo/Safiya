@@ -2,9 +2,7 @@ package com.alosh132.web132
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Bitmap
-import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Message
@@ -16,10 +14,10 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Button
 import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.Toast
+import android.widget.PopupMenu
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import java.net.URLEncoder
@@ -29,7 +27,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var urlInput: EditText
     private lateinit var progressBar: ProgressBar
-    private lateinit var desktopModeBtn: Button
     private var isDesktopMode = false
     private var manualDesktopOverride = false
 
@@ -50,10 +47,8 @@ class MainActivity : AppCompatActivity() {
         webView = findViewById(R.id.webView)
         urlInput = findViewById(R.id.urlInput)
         progressBar = findViewById(R.id.progressBar)
-        val goBtn: Button = findViewById(R.id.goBtn)
-        val homeBtn: Button = findViewById(R.id.homeBtn)
-        val reloadBtn: Button = findViewById(R.id.reloadBtn)
-        desktopModeBtn = findViewById(R.id.desktopModeBtn)
+        val homeBtn: View = findViewById(R.id.homeBtn)
+        val moreBtn: View = findViewById(R.id.moreBtn)
 
         val settings = webView.settings
         settings.javaScriptEnabled = true
@@ -149,7 +144,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        goBtn.setOnClickListener { navigateAction() }
         urlInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE) {
                 navigateAction()
@@ -160,14 +154,24 @@ class MainActivity : AppCompatActivity() {
         }
 
         homeBtn.setOnClickListener { loadHome() }
-        reloadBtn.setOnClickListener { webView.reload() }
-        desktopModeBtn.setOnClickListener {
-            manualDesktopOverride = !isDesktopMode
-            val nextDesktop = !isDesktopMode
-            val currentUrl = webView.url
-            val isRemotePage = !currentUrl.isNullOrBlank() && !currentUrl.startsWith(homeUrl)
-            applyUserAgent(desktop = nextDesktop, reload = isRemotePage)
-            toast(if (nextDesktop) "Desktop Mode: ON" else "Mobile Mode: ON")
+        moreBtn.setOnClickListener { anchor ->
+            PopupMenu(this, anchor).apply {
+                menu.add("Reload page").setOnMenuItemClickListener {
+                    webView.reload()
+                    true
+                }
+                menu.add(if (isDesktopMode) "Mobile view" else "Desktop view")
+                    .setOnMenuItemClickListener {
+                        manualDesktopOverride = !isDesktopMode
+                        val nextDesktop = !isDesktopMode
+                        val currentUrl = webView.url
+                        val isRemotePage =
+                            !currentUrl.isNullOrBlank() && !currentUrl.startsWith(homeUrl)
+                        applyUserAgent(desktop = nextDesktop, reload = isRemotePage)
+                        toast(if (nextDesktop) "Desktop view enabled" else "Mobile view enabled")
+                        true
+                    }
+            }.show()
         }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -201,13 +205,6 @@ class MainActivity : AppCompatActivity() {
         webView.settings.userAgentString = if (desktop) desktopUserAgent else mobileUserAgent
         webView.settings.useWideViewPort = true
         webView.settings.loadWithOverviewMode = true
-        desktopModeBtn.text = if (desktop) "Desktop" else "Mobile"
-        desktopModeBtn.backgroundTintList = ColorStateList.valueOf(
-            if (desktop) Color.parseColor("#082947") else Color.parseColor("#55B9F3")
-        )
-        desktopModeBtn.setTextColor(
-            if (desktop) Color.WHITE else Color.parseColor("#06223B")
-        )
         if (reload) {
             webView.reload()
         }
